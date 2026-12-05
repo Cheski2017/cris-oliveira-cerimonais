@@ -69,3 +69,10 @@ test('integração preserva os caminhos de autenticação e os arquivos do site'
   const auth=await worker.fetch(new Request('https://cris.test/auth'),env);assert.equal(auth.status,302);assert.ok(auth.headers.get('Location').startsWith('https://github.com/login/oauth/authorize?'));
   assert.equal((await worker.fetch(new Request('https://cris.test/api/convidados/events'),env)).status,503);
 });
+test('CORS permite a ficha no domínio principal e recusa origens não autorizadas',async()=>{
+  const origin='https://cerimonialistacrisoliveira.com.br',url='https://cris-oliveira-cerimonais.pages.dev/api/convidados/health';
+  const preflight=await handleGuestRequest(new Request(url,{method:'OPTIONS',headers:{Origin:origin,'Access-Control-Request-Method':'PUT','Access-Control-Request-Headers':'Authorization, Content-Type'}}),{});
+  assert.equal(preflight.status,204);assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),origin);assert.ok(preflight.headers.get('Access-Control-Allow-Headers').includes('Authorization'));assert.equal(preflight.headers.get('Access-Control-Allow-Credentials'),null);
+  const checked=await handleGuestRequest(new Request(url,{headers:{Origin:origin}}),{});assert.equal(checked.status,200);assert.equal(checked.headers.get('Access-Control-Allow-Origin'),origin);
+  const blocked=await handleGuestRequest(new Request(url,{headers:{Origin:'https://evil.test'}}),{});assert.equal(blocked.status,403);assert.equal(blocked.headers.get('Access-Control-Allow-Origin'),null);
+});

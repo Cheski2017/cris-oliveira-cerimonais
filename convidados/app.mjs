@@ -1,5 +1,6 @@
 import {OPTIONS, newList, newInvitation, newGuest, validateList, normalizeList} from './model.mjs';
 import {downloadXlsx} from './xlsx.mjs';
+import {API_BASE} from './settings.mjs';
 const $=id=>document.getElementById(id), node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const eventId=new URLSearchParams(location.search).get('evento'), token=new URLSearchParams(location.hash.slice(1)).get('chave');
 const storageKey=`cris-guest-list-v1:${eventId||'local'}`;
@@ -68,7 +69,10 @@ function review(){
   $('review').scrollIntoView({behavior:'smooth',block:'start'});return checked;
 }
 async function api(path,options={}){
-  const response=await fetch('/api/convidados'+path,{...options,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`} :{}),...options.headers}});
+  let response;
+  try{response=await fetch(API_BASE+path,{...options,credentials:'omit',headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`} :{}),...options.headers}});}
+  catch{throw new Error('Não foi possível conectar ao salvamento compartilhado. Seu rascunho neste dispositivo foi preservado; tente novamente mais tarde.');}
+  if(!response.headers.get('Content-Type')?.includes('application/json'))throw new Error('O salvamento compartilhado ainda não foi ativado. A ficha sem link de evento permite guardar a lista neste dispositivo e baixar o XLSX.');
   const result=await response.json();if(!response.ok)throw new Error(result.error||'Não foi possível acessar a lista.');return result;
 }
 async function saveShared(status){

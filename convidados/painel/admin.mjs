@@ -1,18 +1,22 @@
 import {validateList} from '../model.mjs';
 import {downloadXlsx} from '../xlsx.mjs';
+import {API_BASE,CLIENT_ORIGIN,ADMIN_ORIGIN} from '../settings.mjs';
 const $=id=>document.getElementById(id), node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 let nextBefore=null,detail=null;
 const notice=text=>{$('admin-notice').textContent=text;$('admin-notice').hidden=!text;};
 const date=value=>value?new Date(value+'T12:00:00').toLocaleDateString('pt-BR'):'Data a definir';
 async function api(path,options={}){
-  const response=await fetch('/api/convidados'+path,{...options,headers:{'Content-Type':'application/json',...options.headers}});
+  let response;
+  try{response=await fetch(API_BASE+path,{...options,headers:{'Content-Type':'application/json',...options.headers}});}
+  catch{throw new Error('Não foi possível conectar ao painel. Confira sua conexão e tente novamente.');}
+  if(!response.headers.get('Content-Type')?.includes('application/json'))throw new Error('O painel ainda não foi ativado. A ficha permite usar a lista neste dispositivo e baixar o XLSX.');
   const result=await response.json();
   if(!response.ok){if(response.status===401)showLogin();throw new Error(result.error||'Não foi possível acessar o painel.');}return result;
 }
 function showLogin(){ $('login-panel').hidden=false;$('admin-workspace').hidden=true;$('client-link').value='';$('new-link').hidden=true;detail=null; }
 function showWorkspace(){ $('login-panel').hidden=true;$('admin-workspace').hidden=false; }
 function showLink(id,token,title){
-  const link=new URL('/convidados/',location.origin);link.searchParams.set('evento',id);link.hash=new URLSearchParams({chave:token}).toString();
+  const link=new URL('/convidados/',CLIENT_ORIGIN);link.searchParams.set('evento',id);link.hash=new URLSearchParams({chave:token}).toString();
   $('client-link').value=link.href;$('link-title').textContent=`Link da cliente · ${title}`;$('new-link').hidden=false;$('new-link').scrollIntoView({behavior:'smooth'});
 }
 async function loadEvents(append=false){
@@ -56,5 +60,10 @@ $('detail-link').onclick=async()=>{
 $('detail-download').onclick=()=>{if(!detail)return;try{downloadXlsx(detail.data);}catch(e){notice(e.message);}};
 $('close-detail').onclick=()=>{$('event-detail').hidden=true;detail=null;};$('refresh').onclick=()=>loadEvents();$('load-more').onclick=()=>loadEvents(true);
 $('logout').onclick=async()=>{try{await api('/logout',{method:'POST',body:'{}'});showLogin();notice('Você saiu do painel.');}catch(e){notice(e.message);}};
-async function init(){try{const state=await api('/session');if(state.authenticated){showWorkspace();await loadEvents();}}catch(e){notice(e.message);}}
+async function init(){
+  if(location.origin!==ADMIN_ORIGIN){
+    $('login-form').hidden=true;const link=node('a','Entrar no painel da Cris','button');link.href=ADMIN_ORIGIN+'/convidados/painel/';$('login-panel').append(node('p','O painel abre na área de acesso da Cris. As clientes continuam preenchendo pelo domínio do site.'),link);return;
+  }
+  try{const state=await api('/session');if(state.authenticated){showWorkspace();await loadEvents();}}catch(e){notice(e.message);}
+}
 init();

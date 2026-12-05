@@ -49,13 +49,13 @@ function validate(input, complete) {
   return result;
 }
 
-export async function handleGuestRequest(request,env) {
+async function handle(request,env) {
   const url=new URL(request.url), route=url.pathname.slice(PREFIX.length).replace(/\/$/,'')||'/';
   try {
     if(route==='/health'&&request.method==='GET') return json({available:Boolean(env.CONVIDADOS_DB&&env.CONVIDADOS_ADMIN_PASSWORD?.length>=16)});
     if(!env.CONVIDADOS_DB||!env.CONVIDADOS_ADMIN_PASSWORD||env.CONVIDADOS_ADMIN_PASSWORD.length<16) fail(503,'O salvamento compartilhado ainda não foi ativado. Você pode continuar usando a lista neste dispositivo e baixar o XLSX.');
     if(!['GET','POST','PUT'].includes(request.method)) fail(405,'Método não permitido.');
-    if(request.method!=='GET'&&request.headers.get('Origin')!==url.origin) fail(403,'Origem da solicitação não permitida.');
+    if(request.method!=='GET'&&!allowedOrigin(request,env)) fail(403,'Origem da solicitação não permitida.');
     const db=env.CONVIDADOS_DB;
     if(route==='/login'&&request.method==='POST') {
       const input=await body(request), now=Date.now(), key=await hash(request.headers.get('CF-Connecting-IP')||'local');
@@ -110,4 +110,22 @@ export async function handleGuestRequest(request,env) {
     if(error instanceof ApiError) return json({error:error.message,...error.extra},error.status);
     return json({error:'Não foi possível acessar a lista agora. Seus dados na tela foram preservados. Tente novamente.'},500);
   }
+}
+
+function allowedOrigin(request,env) {
+  const origin=request.headers.get('Origin');
+  const allowed=[new URL(request.url).origin,'https://cerimonialistacrisoliveira.com.br','https://www.cerimonialistacrisoliveira.com.br',...(env.CONVIDADOS_ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean)];
+  return Boolean(origin&&allowed.includes(origin));
+}
+
+export async function handleGuestRequest(request,env) {
+  const origin=request.headers.get('Origin');
+  if(origin&&!allowedOrigin(request,env))return json({error:'Origem da solicitação não permitida.'},403);
+  if(request.method==='OPTIONS'){
+    if(!allowedOrigin(request,env))return json({error:'Origem da solicitação não permitida.'},403);
+    return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, PUT, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Max-Age':'600','Vary':'Origin'}});
+  }
+  const response=await handle(request,env);
+  if(origin){response.headers.set('Access-Control-Allow-Origin',origin);response.headers.set('Vary','Origin');}
+  return response;
 }
