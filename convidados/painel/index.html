@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <title>Listas dos eventos · Painel da Cris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css"><script type="module" src="./admin.mjs"></script>
+</head>
+<body>
+  <header class="masthead"><a class="brand" href="/" aria-label="Cris Oliveira Assessoria e Cerimonial"><img src="/logo.png" width="153" height="100" alt="Cris Oliveira Assessoria e Cerimonial"></a><a href="/admin/">Administração do site</a></header>
+  <main class="shell">
+    <div class="intro"><p class="eyebrow">Área da Cris</p><h1>As pessoas por trás<br>de cada <em>celebração.</em></h1><p>Crie um evento, compartilhe o link com a cliente e acompanhe a lista. Quando estiver pronta, baixe a planilha para importar no Assessoria VIP.</p></div>
+    <div id="admin-notice" class="notice" role="status" hidden></div>
+    <section id="login-panel" class="panel login-panel"><h2>Entrar no painel</h2><form id="login-form"><label>Senha de acesso<input id="password" type="password" autocomplete="current-password" required maxlength="512"></label><div class="actions"><button id="login-button" class="button" type="submit">Entrar</button></div></form><p class="muted">O acesso às listas é separado da edição do site.</p></section>
+    <div id="admin-workspace" hidden>
+      <div class="section-head"><h2>Listas dos eventos</h2><div class="actions"><button id="refresh" class="text-button" type="button">Atualizar listas</button><button id="logout" class="text-button" type="button">Sair</button></div></div>
+      <div class="admin-layout">
+        <section class="panel"><h2>Novo evento</h2><form id="create-form"><div class="form-grid"><label class="full">Nome do evento *<input id="create-title" required maxlength="160" placeholder="Ex.: Casamento Ana e Felipe"></label><label class="full">Data<input id="create-date" type="date"></label></div><div class="actions"><button id="create-button" class="button" type="submit">Criar evento e link</button></div></form><p class="muted">A cliente poderá salvar rascunhos e finalizar a lista pelo link.</p></section>
+        <section class="panel"><div id="event-list"></div><button id="load-more" class="button secondary" type="button" hidden>Carregar mais eventos</button></section>
+      </div>
+      <section id="new-link" class="panel link-output" hidden><h2 id="link-title">Link da cliente</h2><p>Copie e envie este link completo para a responsável pelo evento. Quem receber o link poderá consultar e editar esta lista.</p><label>Link de acesso<input id="client-link" readonly></label><button id="copy-link" class="button secondary" type="button">Copiar link</button><p class="muted">Guarde o link agora. Para obter outro depois, use “Gerar novo link”; o anterior deixará de funcionar.</p></section>
+      <section id="event-detail" class="panel" hidden><div class="section-head"><h2 id="detail-title"></h2><button id="close-detail" class="text-button" type="button">Fechar detalhes</button></div><p id="detail-meta" class="muted"></p><div id="detail-issues"></div><div class="actions"><button id="detail-download" class="button" type="button">Baixar planilha XLSX</button><button id="detail-link" class="button secondary" type="button">Gerar novo link da cliente</button></div><div id="detail-guests" class="detail-list"></div></section>
+    </div>
+  </main><footer>Cris Oliveira Cerimoniais <span>Cuidado e organização em cada celebração.</span></footer>
+</body>
+</html>

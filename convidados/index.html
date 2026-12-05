@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Lista de convidados · Cris Oliveira Cerimoniais</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="masthead"><a class="brand" href="/" aria-label="Cris Oliveira Assessoria e Cerimonial"><img src="/logo.png" width="153" height="100" alt="Cris Oliveira Assessoria e Cerimonial"></a><a href="/">Voltar ao site</a></header>
+  <main class="shell">
+    <div class="intro"><p class="eyebrow">Cada pessoa faz parte da sua história</p><h1>Sua lista de <em>convidados.</em></h1><p>Organize os convites por família ou casal e cadastre o nome de cada pessoa. Ao terminar, sua lista estará no formato para a Cris importar.</p></div>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div id="workspace" class="layout">
+      <div>
+        <section class="panel" aria-labelledby="event-heading"><div class="section-head"><h2 id="event-heading">O seu evento</h2><span id="mode" class="pill">Neste dispositivo</span></div>
+          <div class="form-grid"><label>Nome do evento *<input id="event-title" maxlength="160" placeholder="Ex.: Casamento Ana e Felipe" autocomplete="off" required></label><label>Data do evento<input id="event-date" type="date"></label></div>
+          <p id="save-status" class="muted" aria-live="polite">O rascunho fica salvo neste navegador.</p>
+        </section>
+        <section class="panel" aria-labelledby="list-heading"><div class="section-head"><h2 id="list-heading">Seus convites</h2><button id="add-invitation" class="button small" type="button">Adicionar convite</button></div><div id="invitations"></div></section>
+        <section id="editor-panel" class="panel" hidden aria-labelledby="editor-heading">
+          <div class="section-head"><h2 id="editor-heading">Novo convite</h2><button id="cancel-edit" class="text-button" type="button">Cancelar</button></div>
+          <p class="muted">Um convite reúne quem será chamado junto. Abaixo, inclua cada integrante pelo nome.</p>
+          <form id="invitation-form">
+            <div class="form-grid"><label class="full">Nome do convite *<input id="invite-name" maxlength="160" placeholder="Ex.: Ana e família" required></label><label>DDI<input id="invite-ddi" inputmode="numeric" maxlength="4" placeholder="55" aria-describedby="ddi-help"><small id="ddi-help">Brasil: 55</small></label><label>Telefone com DDD<input id="invite-phone" type="tel" maxlength="24" placeholder="(42) 99999-9999" aria-describedby="phone-help"><small id="phone-help">Opcional. DDD + número, sem repetir o DDI.</small></label><label class="full">Grupo do convite<input id="invite-group" list="groups" maxlength="80" placeholder="Escolha ou escreva um grupo"></label><datalist id="groups"><option value="Amigos"><option value="Amigos do noivo"><option value="Amigos da noiva"><option value="Família do noivo"><option value="Família da noiva"><option value="Padrinhos"></datalist><label class="full">Observações do convite<textarea id="invite-notes" maxlength="1000" rows="2" placeholder="Informações úteis para a organização"></textarea></label></div>
+            <div class="section-head people-heading"><div><h3>Quem faz parte deste convite?</h3><p class="muted">Uma pessoa por cadastro. Não use “e família” no nome individual.</p></div><button id="add-guest" class="button secondary small" type="button">Adicionar pessoa</button></div>
+            <div id="guests"></div><p id="editor-error" class="error" role="alert" hidden></p>
+            <div class="actions"><button class="button" type="submit">Salvar convite na lista</button><span class="muted">* Campo obrigatório</span></div>
+          </form>
+        </section>
+        <section id="review" class="panel" aria-labelledby="review-heading" hidden><h2 id="review-heading">Conferência da lista</h2><div id="review-content"></div></section>
+      </div>
+      <aside><section class="panel summary"><p class="eyebrow">Sua celebração, organizada</p><h2>Um cuidado a menos.</h2><div class="totals"><div><strong id="invitation-count">0</strong><span>convites</span></div><div><strong id="guest-count">0</strong><span>pessoas</span></div></div><p class="muted">Os nomes individuais são necessários para contar e organizar os convidados.</p><div class="stack"><button id="check-list" class="button secondary" type="button">Conferir lista</button><button id="download" class="button" type="button">Baixar planilha XLSX</button><div id="shared-actions" hidden><button id="save-shared" class="button secondary" type="button">Salvar rascunho para a Cris</button><button id="submit-shared" class="button" type="button">Finalizar e enviar para a Cris</button></div></div><p id="share-help" class="muted">Para salvar também com a Cris, abra o link do evento que ela enviou.</p><details><summary>Cópia de segurança</summary><p class="muted">Guarde uma cópia editável para continuar em outro navegador.</p><button id="backup" class="text-button" type="button">Guardar cópia</button><label class="file-label">Restaurar cópia<input id="restore" type="file" accept=".json,application/json"></label></details></section></aside>
+    </div>
+  </main>
+  <footer>Cris Oliveira Cerimoniais <span>Feito com cuidado, do primeiro nome ao último detalhe.</span></footer>
+</body>
+</html>

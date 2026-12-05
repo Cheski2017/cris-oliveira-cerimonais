@@ -1,8 +1,14 @@
+import { handleGuestRequest } from './convidados/api.mjs';
+
 const CLIENT_ID = 'Ov23liOfBjrF2IEePqOU';
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    if (url.pathname === '/api/convidados' || url.pathname.startsWith('/api/convidados/')) {
+      return handleGuestRequest(request, env);
+    }
 
     if (url.pathname === '/auth') {
       return Response.redirect(
